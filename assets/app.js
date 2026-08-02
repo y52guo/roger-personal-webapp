@@ -45,6 +45,15 @@ navLinks.forEach((link) =>
   }),
 );
 
+// "Back to top" targets #top on the fixed header, which the browser can't
+// scroll into view (it never leaves the viewport). Scroll to 0 explicitly.
+$$('a[href="#top"]').forEach((a) =>
+  a.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  }),
+);
+
 // Reveal on scroll
 const revealObserver = new IntersectionObserver(
   (entries) => {
