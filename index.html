@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050807" />
+  <meta name="description" content="Roger Guo — Software engineer building backend systems, data pipelines, and AI-driven automation." />
+  <meta property="og:title" content="Roger Guo — Software Engineer" />
+  <meta property="og:description" content="Backend systems, data pipelines, and AI-driven automation." />
+  <meta property="og:type" content="website" />
+  <title>Roger Guo — Software Engineer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=28" />
+</head>
+<body>
+  <canvas id="cosmos" aria-hidden="true"></canvas>
+  <div class="nebula nebula-a" aria-hidden="true"></div>
+  <div class="nebula nebula-b" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <a class="brand" href="#home" aria-label="Roger Guo home">
+      <span class="brand-seal">RG</span>
+      <span class="brand-text">Roger Guo</span>
+    </a>
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <a href="#about">About</a>
+      <a href="#education">Education</a>
+      <a href="#experience">Work</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="resume-chip" href="assets/Roger_Guo_Resume.pdf" target="_blank" rel="noreferrer">Resume <span>↗</span></a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+    <a href="#about">About</a><a href="#education">Education</a><a href="#experience">Work</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
+  </div>
+
+  <main>
+    <section class="hero section" id="home">
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><span class="status-dot"></span> Building scalable systems</p>
+        <h1>Yuejia <span class="muted">(Roger)</span> Guo.</h1>
+        <p class="hero-role">Software engineer crafting</p>
+        <p class="hero-role-line"><span class="type-line"><span class="type-target" data-phrases='["backend services.","data pipelines.","AI automation.","distributed systems."]'>backend services.</span><span class="type-sizer" aria-hidden="true">distributed systems.</span></span></p>
+        <p class="hero-summary">Computer Science and Data Science at the University of Waterloo. I design reliable backend systems, data pipelines, and API-driven applications — from regulatory ingestion at scale to LLM-powered tooling that turns messy workflows into production software.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#projects">Explore my work <span>↓</span></a>
+          <a class="button secondary" href="mailto:y52guo@uwaterloo.ca">Get in touch <span>↗</span></a>
+        </div>
+        <div class="hero-meta">
+          <span>Waterloo, Canada</span>
+          <span>(437) 818-9423</span>
+          <span>Open to software engineering opportunities</span>
+        </div>
+      </div>
+
+      <div class="cosmic-emblem reveal" aria-label="Animated galaxy visualization">
+        <div class="galaxy-stage" id="galaxy-stage">
+          <canvas id="galaxy-canvas" aria-hidden="true"></canvas>
+          <div class="galaxy-halo" aria-hidden="true"></div>
+          <div class="galaxy-label label-a" data-depth="0">BACKEND</div>
+          <div class="galaxy-label label-b" data-depth="1">DATA PIPELINES</div>
+          <div class="galaxy-label label-c" data-depth="2">AUTOMATION</div>
+          <div class="galaxy-label label-d" data-depth="3">AI AGENTS</div>
+        </div>
+      </div>
+      <a class="scroll-cue" href="#about" aria-label="Scroll to about"><span></span>scroll</a>
+    </section>
+
+    <section class="section content-section" id="about">
+      <div class="section-index">01</div>
+      <div class="section-heading reveal">
+        <p class="eyebrow">About me</p>
+        <h2>I build backend systems where reliability meets intelligent automation.</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-copy reveal">
+          <p class="lead">I am a Waterloo Computer Science and Data Science student with a 3.9 GPA, focused on backend engineering, scalable data pipelines, and API-driven applications across Python, TypeScript, C++, and SQL.</p>
+          <p>At Capsule AI, I engineer production ingestion systems for life-sciences data across hundreds of heterogeneous sources — press releases, investor events, scientific literature, and regulatory feeds (NMPA and CDE are two of the newest we added). The core of my work is the automation around them: an AI-assisted onboarding pipeline that discovers, configures, validates, and ships a new company's scrapers with minimal hand-tuning, and a triage-and-debug system that detects extraction failures, isolates the root cause, and proposes the fix — keeping 500+ sources healthy without one-off maintenance.</p>
+          <p>Previously at Sanofi, I rebuilt fragmented analytics into a unified Snowflake and Power BI platform, cut dashboard load times by over 70%, and prototyped LLM interfaces that let non-technical stakeholders query enterprise KPIs in natural language.</p>
+        </div>
+        <div class="signal-panel reveal">
+          <div class="signal-top"><span>current_focus.json</span><span class="window-dots">● ● ●</span></div>
+          <pre><code><span class="code-key">const</span> focus = {
+  <span class="code-prop">backend</span>: [<span class="code-string">"NestJS"</span>, <span class="code-string">"REST APIs"</span>, <span class="code-string">"Redis"</span>],
+  <span class="code-prop">data</span>: [<span class="code-string">"pipelines"</span>, <span class="code-string">"scraping"</span>, <span class="code-string">"ETL"</span>],
+  <span class="code-prop">principle</span>: <span class="code-string">"make systems scale"</span>
+};</code></pre>
+          <div class="metric-row">
+            <div><strong>500+</strong><span>companies scraped</span></div>
+            <div><strong>50+</strong><span>companies onboarded / day</span></div>
+            <div><strong>20x</strong><span>onboarding throughput gain</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="skills-marquee reveal" aria-label="Skills">
+        <div class="marquee-track">
+          <span>Python</span><span>TypeScript</span><span>C++</span><span>NestJS</span><span>Next.js</span><span>Node.js</span><span>Playwright</span><span>Redis</span><span>MySQL</span><span>Snowflake</span><span>REST APIs</span><span>Docker</span><span>LLMs</span><span>Gemini</span>
+          <span>Python</span><span>TypeScript</span><span>C++</span><span>NestJS</span><span>Next.js</span><span>Node.js</span><span>Playwright</span><span>Redis</span><span>MySQL</span><span>Snowflake</span><span>REST APIs</span><span>Docker</span><span>LLMs</span><span>Gemini</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section content-section" id="education">
+      <div class="section-index">02</div>
+      <div class="section-heading reveal">
+        <p class="eyebrow">Education</p>
+        <h2>Computer science, statistics, and systems — grounded in practice.</h2>
+      </div>
+      <article class="education-card tilt-card reveal">
+        <div class="school-mark"><span>W</span></div>
+        <div class="education-main">
+          <div class="education-title-row">
+            <div><h3>University of Waterloo</h3><p>Bachelor of Computer Science, Data Science</p></div>
+            <time>Sep 2023 — Present</time>
+          </div>
+          <p>Honours Co-operative Program · GPA 3.9 / 4.0 · Excellent Standing · Term Distinction</p>
+          <div class="tag-row">
+            <span>Data Structures</span><span>Operating Systems</span><span>Database Systems</span><span>Systems Programming</span><span>Computer Architecture</span><span>Applied Linear Models</span><span>Computational Statistics</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section content-section" id="experience">
+      <div class="section-index">03</div>
+      <div class="section-heading reveal">
+        <p class="eyebrow">Work experience</p>
+        <h2>From enterprise analytics to production ingestion at scale.</h2>
+      </div>
+      <div class="timeline">
+        <article class="timeline-item reveal">
+          <div class="timeline-marker"><span></span></div>
+          <div class="timeline-meta"><div class="timeline-date"><time datetime="2026-05">May 2026</time><span aria-hidden="true"> — </span><time datetime="2026-08">Aug 2026</time></div><div class="timeline-location">Remote</div></div>
+          <div class="timeline-content">
+            <div class="role-row"><div><h3>Software Engineering Intern</h3><p>Capsule AI</p></div><span class="role-badge">CURRENT</span></div>
+            <p>Built and hardened production data-ingestion systems for life-sciences intelligence — spanning regulatory records, scientific publications, press releases, investor events, and company onboarding at scale.</p>
+            <ul>
+              <li>Engineered a multi-layer NMPA/CDE regulatory ingestion pipeline across four NestJS modules and nine Playwright routes, handling anti-bot defenses, JavaScript-rendered pages, nested result views, popup and PDF documents, inconsistent metadata, bilingual entity matching, and extraction fallbacks.</li>
+              <li>Developed Publication Watch, a seven-source scientific-literature tracking system with fault-isolated parallel retrieval, cross-source deduplication, and a Gemini-powered natural-language query compiler with deterministic fallback behavior.</li>
+              <li>Refactored company onboarding from one-off, company-specific scraper development into an AI-assisted batch workflow — increasing effective throughput by 20x+ and enabling validation and onboarding of 50+ new companies per day.</li>
+              <li>Applied and hardened reusable scraper architectures across 500+ distinct companies, adapting extraction, pagination, validation, and failure-handling strategies to heterogeneous websites and data platforms.</li>
+            </ul>
+            <div class="tag-row"><span>NestJS</span><span>Playwright</span><span>TypeScript</span><span>Gemini</span><span>Web Scraping</span><span>AI Agents</span></div>
+          </div>
+        </article>
+
+        <article class="timeline-item reveal">
+          <div class="timeline-marker"><span></span></div>
+          <div class="timeline-meta"><div class="timeline-date"><time datetime="2025-01">Jan 2025</time><span aria-hidden="true"> — </span><time datetime="2025-08">Aug 2025</time></div><div class="timeline-location">Toronto, ON</div></div>
+          <div class="timeline-content">
+            <div class="role-row"><div><h3>Data Analytics Co-op (Portfolio+)</h3><p>Sanofi Digital Data & AI</p></div></div>
+            <p>Rebuilt a fragmented reporting ecosystem into a unified analytics platform serving multiple business units across Sanofi's digital portfolio.</p>
+            <ul>
+              <li>Redesigned data models and backend KPI computation logic to improve consistency across business units, replacing Excel-based workflows with Snowflake and automated Power BI refresh pipelines.</li>
+              <li>Developed scalable ETL pipelines using Snowflake and SQL to automate data ingestion and transformation, reducing manual processing effort by 40%.</li>
+              <li>Optimized query performance and data access patterns, cutting dashboard load times from roughly 5–10 minutes to under 2 minutes — a 70%+ improvement.</li>
+              <li>Implemented validation and processing logic across 100k+ record datasets to ensure consistency and reliability at scale.</li>
+              <li>Prototyped an LLM-powered querying interface for natural-language access to structured enterprise data, improving accessibility for non-technical stakeholders; won 1st place in an internal hackathon.</li>
+            </ul>
+            <div class="tag-row"><span>Snowflake</span><span>Power BI</span><span>Python</span><span>SQL</span><span>LLMs</span><span>ETL</span></div>
+          </div>
+        </article>
+
+        <article class="timeline-item reveal">
+          <div class="timeline-marker"><span></span></div>
+          <div class="timeline-meta"><div class="timeline-date"><time datetime="2022-06">Jun 2022</time><span aria-hidden="true"> — </span><time datetime="2022-08">Aug 2022</time></div><div class="timeline-location">Remote</div></div>
+          <div class="timeline-content">
+            <div class="role-row"><div><h3>Business Planning & Operations Intern</h3><p>Visa Inc.</p></div></div>
+            <p>Analyzed international-student credit-card application behavior and built an end-to-end data pipeline to turn survey responses into actionable business insights.</p>
+            <ul>
+              <li>Built a Python pipeline integrating the Google Forms API with automated preprocessing scripts for survey data collection and cleaning.</li>
+              <li>Processed and analyzed 2,000+ survey responses, identifying key behavioral patterns and improving reporting accuracy by 25%.</li>
+              <li>Designed interactive Tableau dashboards and a written strategy report to support business decision-making and improve insight delivery efficiency.</li>
+            </ul>
+            <div class="tag-row"><span>Python</span><span>Tableau</span><span>Analytics</span><span>Google Forms API</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section content-section" id="projects">
+      <div class="section-index">04</div>
+      <div class="section-heading reveal">
+        <p class="eyebrow">Selected projects</p>
+        <h2>Systems that ingest, process, and deliver data at scale.</h2>
+      </div>
+      <div class="projects-grid">
+        <article class="project-card featured tilt-card reveal">
+          <div class="project-visual forge-visual" aria-hidden="true">
+            <div class="agent-node node-input">Regulatory</div><div class="agent-line l1"></div>
+            <div class="agent-node node-research">Scrape</div><div class="agent-line l2"></div>
+            <div class="agent-node node-build">Validate</div><div class="agent-line l3"></div>
+            <div class="agent-node node-test">Dedupe</div><div class="agent-line l4"></div>
+            <div class="agent-node node-pr">Ingest ✓</div>
+            <span class="pulse p1"></span><span class="pulse p2"></span><span class="pulse p3"></span>
+          </div>
+          <div class="project-copy">
+            <div class="project-top"><span>01 · FEATURED</span><span>Capsule AI</span></div>
+            <h3>Life-Sciences Ingestion Platform</h3>
+            <p>Production ingestion infrastructure spanning NMPA/CDE regulatory pipelines, Publication Watch literature tracking, and AI-assisted company onboarding — built to handle anti-bot defenses, heterogeneous page structures, and 500+ company sources with fault isolation and deterministic fallbacks.</p>
+            <div class="tag-row"><span>NestJS</span><span>Playwright</span><span>Gemini</span><span>TypeScript</span><span>Parallel Retrieval</span></div>
+          </div>
+        </article>
+
+        <article class="project-card featured tilt-card reveal">
+          <div class="project-visual forge-visual" aria-hidden="true">
+            <div class="agent-node node-input">Onboard</div><div class="agent-line l1"></div>
+            <div class="agent-node node-research">Validate</div><div class="agent-line l2"></div>
+            <div class="agent-node node-build">Monitor</div><div class="agent-line l3"></div>
+            <div class="agent-node node-test">Triage</div><div class="agent-line l4"></div>
+            <div class="agent-node node-pr">Fix ✓</div>
+            <span class="pulse p1"></span><span class="pulse p2"></span><span class="pulse p3"></span>
+          </div>
+          <div class="project-copy">
+            <div class="project-top"><span>AUTOMATION PLATFORM</span><span>Capsule AI</span></div>
+            <h3>Cortex — Autonomous Scraper Ops</h3>
+            <p>The internal platform behind the scraping fleet: an LLM dev-agent plus automation services that onboard new companies, keep 500+ scrapers healthy, and ship fixes with minimal human touch. Onboarding discovers a company's feeds, configures each route — press, investor, pipeline, regulatory — and validates it by actually running the worker before go-live. From there a triage service classifies extraction failures, reproduces them, and drafts the fix, canary health checks watch production for regressions, and a ticket-driven workflow turns a reported bug into a tested pull request.</p>
+            <div class="tag-row"><span>NestJS</span><span>TypeScript</span><span>Playwright</span><span>LLM Agents</span><span>Canary Monitoring</span></div>
+          </div>
+        </article>
+
+        <article class="project-card tilt-card reveal">
+          <div class="project-number">02</div>
+          <div class="project-copy">
+            <div class="project-top"><span>AI PRODUCT</span><span>2026</span></div>
+            <h3>CoopPilot</h3>
+            <p>A full-stack AI job-matching platform for WaterlooWorks that processes 1,000+ postings, parses unstructured descriptions into structured features (skills, requirements, experience levels), and scores fit using contextual signals beyond keyword overlap — improving matching precision by 30%.</p>
+            <div class="tag-row"><span>Next.js</span><span>LLMs</span><span>REST APIs</span><span>Structured Output</span></div>
+          </div>
+          <div class="mock-visual"><canvas class="match-board" aria-hidden="true"></canvas></div>
+        </article>
+
+        <article class="project-card tilt-card reveal">
+          <div class="project-number">03</div>
+          <div class="project-copy">
+            <div class="project-top"><span>BACKEND DESIGN</span><span>2025–2026</span></div>
+            <h3>URL Shortener Service</h3>
+            <p>A backend system design project supporting high read/write traffic with hash-based unique ID generation, RESTful encode/decode APIs backed by MySQL, and Redis cache-aside caching that cut average response latency by 50%.</p>
+            <div class="tag-row"><span>MySQL</span><span>Redis</span><span>REST APIs</span><span>System Design</span></div>
+          </div>
+          <div class="mock-visual"><canvas class="url-board" aria-hidden="true"></canvas></div>
+        </article>
+
+        <article class="project-card tilt-card reveal">
+          <div class="project-number">04</div>
+          <div class="project-copy">
+            <div class="project-top"><span>1ST PLACE</span><span>Sanofi Hackathon</span></div>
+            <h3>Data Quality Classification System</h3>
+            <p>A prototype that identifies and classifies enterprise data-quality issues using rule-based logic, returning structured outputs with issue categorization and recommended resolution workflows for stakeholder routing.</p>
+            <div class="tag-row"><span>Rule Engine</span><span>Data Quality</span><span>Structured Output</span></div>
+          </div>
+          <div class="mock-visual"><canvas class="dq-board" aria-hidden="true"></canvas></div>
+        </article>
+
+        <article class="project-card tilt-card reveal">
+          <div class="project-number">05</div>
+          <div class="project-copy">
+            <div class="project-top"><span>SYSTEMS</span><span>2026</span></div>
+            <h3>Backend &amp; System Design Practice</h3>
+            <p>Built RESTful services and simulated high-concurrency load to study backend behavior under pressure — applying Redis cache-aside caching to cut database latency, distributed locking and token-bucket rate limiting for safe concurrent requests, and TCP client-server programs in C++ for low-level connection handling.</p>
+            <div class="tag-row"><span>C++</span><span>Redis</span><span>Concurrency</span><span>Rate Limiting</span><span>TCP</span></div>
+          </div>
+          <div class="mock-visual"><canvas class="rl-board" aria-hidden="true"></canvas></div>
+        </article>
+
+        <article class="project-card tilt-card reveal">
+          <div class="project-number">06</div>
+          <div class="project-copy">
+            <div class="project-top"><span>DATA STRUCTURES</span><span>2024</span></div>
+            <h3>LRU Cache (C++)</h3>
+            <p>Implemented a least-recently-used cache with O(1) get and put using a hash map backed by a doubly linked list, mirroring Redis-style eviction policies — then optimized access patterns to improve cache hit rate across test scenarios.</p>
+            <div class="tag-row"><span>C++</span><span>Hash Map</span><span>Linked List</span><span>O(1)</span></div>
+          </div>
+          <div class="lru-visual"><canvas class="lru-board" aria-hidden="true"></canvas></div>
+        </article>
+
+        <article class="project-card tilt-card reveal">
+          <div class="project-number">07</div>
+          <div class="project-copy">
+            <div class="project-top"><span>C++ · GAME</span><span>2024</span></div>
+            <h3>Tetris Engine (C++)</h3>
+            <p>Built a complete Tetris game in C++ with an ADT-based design — implementing piece rotation logic, collision detection, and scoring. Hardened stability by debugging memory and pointer issues with GDB and Valgrind, eliminating leaks.</p>
+            <div class="tag-row"><span>C++</span><span>ADTs</span><span>GDB</span><span>Valgrind</span></div>
+          </div>
+          <div class="tetris-visual"><canvas class="tetris-board" aria-hidden="true"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section content-section contact-section" id="contact">
+      <div class="section-index">05</div>
+      <div class="contact-orbit" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="contact-copy reveal">
+        <p class="eyebrow">Contact</p>
+        <h2>Let’s build something reliable, scalable, and ambitious.</h2>
+        <p>I am interested in backend engineering, data systems, AI automation, and graduate-study conversations.</p>
+        <div class="contact-actions">
+          <a class="button primary" href="mailto:y52guo@uwaterloo.ca">y52guo@uwaterloo.ca <span>↗</span></a>
+          <a class="button secondary" href="https://github.com/y52guo" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
+        </div>
+      </div>
+      <footer>
+        <span>© <span id="year"></span> Roger Guo</span>
+        <span>Designed with a galactic star system.</span>
+        <a href="#top">Back to top ↑</a>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="assets/app.js?v=28"></script>
+</body>
+</html>
