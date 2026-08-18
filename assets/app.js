@@ -1,3 +1,5 @@
+import { I18N } from "./i18n.js?v=34";
+
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -115,32 +117,41 @@ const sectionHighlight = new IntersectionObserver(
 );
 sections.forEach((section) => sectionHighlight.observe(section));
 
-// Type cycle
+// Type cycle. `typePhrases` is mutated in place (never reassigned) so the
+// language switch can swap the phrase list live without restarting the loop.
 const typeTarget = $(".type-target");
-if (typeTarget) {
-  const phrases = JSON.parse(typeTarget.dataset.phrases || "[]");
-  const sizer = $(".type-sizer");
-  if (sizer)
-    sizer.textContent = phrases.reduce(
+const typePhrases = [];
+const typeSizer = $(".type-sizer");
+function setTypePhrases(arr) {
+  if (!Array.isArray(arr) || !arr.length) return;
+  typePhrases.length = 0;
+  typePhrases.push(...arr);
+  if (typeSizer)
+    typeSizer.textContent = typePhrases.reduce(
       (a, b) => (a.length > b.length ? a : b),
       "",
     );
+}
+if (typeTarget) {
+  setTypePhrases(JSON.parse(typeTarget.dataset.phrases || "[]"));
   if (!reduceMotion) {
     let phraseIndex = 0,
-      charIndex = phrases[0].length,
+      charIndex = typePhrases[0].length,
       deleting = true;
     const tick = () => {
-      const phrase = phrases[phraseIndex];
+      const phrase = typePhrases[phraseIndex % typePhrases.length] || "";
       charIndex += deleting ? -1 : 1;
-      typeTarget.textContent = phrase.slice(0, charIndex);
+      if (charIndex > phrase.length) charIndex = phrase.length;
+      typeTarget.textContent = phrase.slice(0, Math.max(0, charIndex));
       let delay = deleting ? 38 : 62;
       if (!deleting && charIndex === phrase.length) {
         deleting = true;
         delay = 1500;
       }
-      if (deleting && charIndex === 0) {
+      if (deleting && charIndex <= 0) {
+        charIndex = 0;
         deleting = false;
-        phraseIndex = (phraseIndex + 1) % phrases.length;
+        phraseIndex = (phraseIndex + 1) % typePhrases.length;
         delay = 260;
       }
       setTimeout(tick, delay);
@@ -335,6 +346,27 @@ if (cosmos && galaxyStage && galaxyCanvas) {
     }
     return STAR_GROUPS.length - 1;
   }
+  // Star tint follows the active theme: warm/blue sparks on the dark cosmos,
+  // dark indigo/violet motes on the light parchment (a re-tinted "star system").
+  const isLightTheme = () =>
+    document.documentElement.getAttribute("data-theme") === "light";
+  function starHue(dist) {
+    if (isLightTheme())
+      return dist < 0.15
+        ? "150,110,40"
+        : dist < 0.4
+          ? "70,84,150"
+          : Math.random() < 0.7
+            ? "60,80,150"
+            : "108,80,158";
+    return dist < 0.15
+      ? "255,235,200"
+      : dist < 0.4
+        ? "160,200,255"
+        : Math.random() < 0.7
+          ? "143,210,255"
+          : "190,170,255";
+  }
   function initializeStarGroups() {
     const base = quality === "high" ? 1250 : quality === "medium" ? 780 : 430;
     const count = reduceMotion ? 180 : base;
@@ -362,17 +394,16 @@ if (cosmos && galaxyStage && galaxyCanvas) {
         twPhase: Math.random() * 6.28,
         twSpeed: (0.0009 + Math.random() * 0.0008) * grp.twMul,
         parallax: grp.parallax,
-        hue:
-          dist < 0.15
-            ? "255,235,200"
-            : dist < 0.4
-              ? "160,200,255"
-              : Math.random() < 0.7
-                ? "143,210,255"
-                : "190,170,255",
+        hue: starHue(dist),
       });
     }
   }
+
+  // Re-tint and redraw the starfield when the theme changes.
+  addEventListener("themechange", () => {
+    initializeStarGroups();
+    drawStarField(performance.now(), false, 0);
+  });
 
   // ---- Orbital emblem: config-driven 3D layers ---------------------------
   // Each ring is a real circle rendered in 3D. Its RESTING plane =
@@ -407,6 +438,8 @@ if (cosmos && galaxyStage && galaxyCanvas) {
       rJitter: 0.04,
       colorInner: "214,224,255",
       colorOuter: "196,170,255",
+      colorInnerLight: "58,70,168",
+      colorOuterLight: "132,74,182",
     },
     {
       role: "ring", // counter-rotating shell — different plane, opens more
@@ -431,6 +464,8 @@ if (cosmos && galaxyStage && galaxyCanvas) {
       rJitter: 0.05,
       colorInner: "170,208,255",
       colorOuter: "150,170,255",
+      colorInnerLight: "44,104,150",
+      colorOuterLight: "78,72,168",
     },
     {
       role: "band", // ASTEROID BELT — many small bodies, thick + clumpy
@@ -455,6 +490,8 @@ if (cosmos && galaxyStage && galaxyCanvas) {
       rJitter: 0.16, // wider radial spread = belt thickness
       colorInner: "186,212,255",
       colorOuter: "188,152,255",
+      colorInnerLight: "70,82,168",
+      colorOuterLight: "150,80,172",
     },
     {
       role: "constellation", // bright outer star-chart shell — leans the most
@@ -479,6 +516,8 @@ if (cosmos && galaxyStage && galaxyCanvas) {
       rJitter: 0.05,
       colorInner: "198,220,255",
       colorOuter: "232,201,121",
+      colorInnerLight: "56,92,162",
+      colorOuterLight: "176,120,32",
     },
   ];
 
@@ -534,6 +573,7 @@ if (cosmos && galaxyStage && galaxyCanvas) {
           alpha: (0.55 + Math.random() * 0.45) * (bright ? 1.35 : 1),
           tw: Math.random() * 6.28,
           color: outer ? layer.colorOuter : layer.colorInner,
+          colorLight: outer ? layer.colorOuterLight : layer.colorInnerLight,
           trail: layer.role === "band" && Math.random() < 0.12,
         });
       }
@@ -685,8 +725,9 @@ if (cosmos && galaxyStage && galaxyCanvas) {
       m.y += m.vy * dtScale;
       m.life -= 0.016 * dtScale;
       const grad = bgCtx.createLinearGradient(m.x - 90, m.y - 45, m.x, m.y);
-      grad.addColorStop(0, "rgba(180,200,255,0)");
-      grad.addColorStop(1, `rgba(180,200,255,${Math.max(0, m.life) * 0.7})`);
+      const mRGB = isLightTheme() ? "96,96,150" : "180,200,255";
+      grad.addColorStop(0, `rgba(${mRGB},0)`);
+      grad.addColorStop(1, `rgba(${mRGB},${Math.max(0, m.life) * 0.7})`);
       bgCtx.strokeStyle = grad;
       bgCtx.lineWidth = 1.1;
       bgCtx.beginPath();
@@ -698,7 +739,27 @@ if (cosmos && galaxyStage && galaxyCanvas) {
   }
 
   // ---- Drawing: emblem ----------------------------------------------------
+  // Emblem colors + blend mode by theme. On the dark cosmos the emblem is
+  // built from pale sparks blended additively ("lighter"); on the light
+  // parchment that is invisible, so light mode uses darker jewel tones drawn
+  // with normal ("source-over") compositing.
+  function embPalette() {
+    const light = isLightTheme();
+    return {
+      light,
+      blend: light ? "source-over" : "lighter",
+      ring: light ? "96,84,170" : "158,200,255",
+      ringSoft: light ? "108,92,176" : "150,178,240",
+      node: light ? "88,76,162" : "180,208,255",
+      gold: light ? "170,118,28" : "232,201,121",
+      goldNode: light ? "182,130,42" : "236,206,132",
+      constell: light ? "104,90,172" : "202,222,255",
+      dust: light ? "120,108,178" : "210,224,255",
+      spark: light ? "128,96,196" : "255,238,205",
+    };
+  }
   function drawCelestialGeometry(t) {
+    const P = embPalette();
     // A muted Bagua / armillary compass rendered as a REAL 3D plane so it tilts
     // with the pointer like the orbital rings (its own signed responses). Thin
     // rings, eight radial divisions, minor ticks, nodes and measurement arcs.
@@ -752,8 +813,8 @@ if (cosmos && galaxyStage && galaxyCanvas) {
       emCtx.stroke();
     };
     emCtx.save();
-    strokeRing(outer, `rgba(158,200,255,${0.26 * emph})`, 1.3);
-    strokeRing(inner, `rgba(150,178,240,${0.2 * emph})`, 1.2);
+    strokeRing(outer, `rgba(${P.ring},${0.26 * emph})`, 1.3);
+    strokeRing(inner, `rgba(${P.ringSoft},${0.2 * emph})`, 1.2);
     // Eight principal directions + nodes (even = pale-gold, else purple-blue).
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
@@ -763,15 +824,15 @@ if (cosmos && galaxyStage && galaxyCanvas) {
       const q = quadAt(oxp, oyp);
       emCtx.lineWidth = gold ? 1.35 : 1.2;
       emCtx.strokeStyle = gold
-        ? `rgba(232,201,121,${clamp(0.2 * emph * q, 0, 0.5)})`
-        : `rgba(158,200,255,${clamp(0.17 * emph * q, 0, 0.5)})`;
+        ? `rgba(${P.gold},${clamp(0.2 * emph * q, 0, 0.5)})`
+        : `rgba(${P.ring},${clamp(0.17 * emph * q, 0, 0.5)})`;
       emCtx.beginPath();
       emCtx.moveTo(ix, iy);
       emCtx.lineTo(oxp, oyp);
       emCtx.stroke();
       emCtx.fillStyle = gold
-        ? `rgba(236,206,132,${clamp(0.34 * emph * q, 0, 0.6)})`
-        : `rgba(180,208,255,${clamp(0.28 * emph * q, 0, 0.6)})`;
+        ? `rgba(${P.goldNode},${clamp(0.34 * emph * q, 0, 0.6)})`
+        : `rgba(${P.node},${clamp(0.28 * emph * q, 0, 0.6)})`;
       emCtx.beginPath();
       emCtx.moveTo(oxp, oyp - 3.0);
       emCtx.lineTo(oxp + 3.0, oyp);
@@ -786,14 +847,14 @@ if (cosmos && galaxyStage && galaxyCanvas) {
       const a = (i / 48) * Math.PI * 2;
       const [x1, y1] = gproj(a, outer);
       const [x2, y2] = gproj(a, outer - g * 0.022);
-      emCtx.strokeStyle = `rgba(158,200,255,${clamp(0.14 * emph * quadAt(x1, y1), 0, 0.4)})`;
+      emCtx.strokeStyle = `rgba(${P.ring},${clamp(0.14 * emph * quadAt(x1, y1), 0, 0.4)})`;
       emCtx.beginPath();
       emCtx.moveTo(x1, y1);
       emCtx.lineTo(x2, y2);
       emCtx.stroke();
     }
     // Two short segmented measurement arcs (projected polylines).
-    emCtx.strokeStyle = `rgba(232,201,121,${0.19 * emph})`;
+    emCtx.strokeStyle = `rgba(${P.gold},${0.19 * emph})`;
     emCtx.lineWidth = 1.2;
     for (const [a0, a1] of [
       [-0.5, 0.35],
@@ -811,6 +872,7 @@ if (cosmos && galaxyStage && galaxyCanvas) {
   }
 
   function drawEnergyCore(t, running) {
+    const P = embPalette();
     const g = em.size;
     const pulse = running ? 1 + Math.sin(t * 0.0009) * 0.05 : 1;
     const depth = 1 + pointer.y * 0.006; // gentlest near/far of all layers
@@ -820,18 +882,27 @@ if (cosmos && galaxyStage && galaxyCanvas) {
       oy = em.cy + pointer.y * CORE_PARALLAX * PARALLAX_Y * Q.parallax;
     // Soft, edge-free glow: warm-white core → pale gold → purple halo.
     const core = emCtx.createRadialGradient(ox, oy, 0, ox, oy, cr);
-    core.addColorStop(0, "rgba(255,252,244,0.95)");
-    core.addColorStop(0.1, "rgba(255,236,196,0.72)");
-    core.addColorStop(0.24, "rgba(255,204,140,0.34)");
-    core.addColorStop(0.48, "rgba(150,120,240,0.16)");
-    core.addColorStop(0.74, "rgba(70,50,140,0.05)");
-    core.addColorStop(1, "rgba(0,0,0,0)");
+    if (P.light) {
+      core.addColorStop(0, "rgba(255,238,200,0.95)");
+      core.addColorStop(0.1, "rgba(250,202,116,0.8)");
+      core.addColorStop(0.24, "rgba(234,148,56,0.42)");
+      core.addColorStop(0.48, "rgba(120,80,192,0.22)");
+      core.addColorStop(0.74, "rgba(82,52,150,0.09)");
+      core.addColorStop(1, "rgba(0,0,0,0)");
+    } else {
+      core.addColorStop(0, "rgba(255,252,244,0.95)");
+      core.addColorStop(0.1, "rgba(255,236,196,0.72)");
+      core.addColorStop(0.24, "rgba(255,204,140,0.34)");
+      core.addColorStop(0.48, "rgba(150,120,240,0.16)");
+      core.addColorStop(0.74, "rgba(70,50,140,0.05)");
+      core.addColorStop(1, "rgba(0,0,0,0)");
+    }
     emCtx.fillStyle = core;
     emCtx.beginPath();
     emCtx.arc(ox, oy, cr, 0, Math.PI * 2);
     emCtx.fill();
     // Structural halo ring — a thin luminous shell that gives the core body.
-    emCtx.globalCompositeOperation = "lighter";
+    emCtx.globalCompositeOperation = P.blend;
     const ring = emCtx.createRadialGradient(
       ox,
       oy,
@@ -840,10 +911,17 @@ if (cosmos && galaxyStage && galaxyCanvas) {
       oy,
       cr * 0.92,
     );
-    ring.addColorStop(0, "rgba(255,214,150,0)");
-    ring.addColorStop(0.78, "rgba(255,206,140,0.1)");
-    ring.addColorStop(0.92, `rgba(200,170,255,${0.12 + 0.05 * pointer.a})`);
-    ring.addColorStop(1, "rgba(150,120,240,0)");
+    if (P.light) {
+      ring.addColorStop(0, "rgba(228,168,88,0)");
+      ring.addColorStop(0.78, "rgba(220,150,66,0.16)");
+      ring.addColorStop(0.92, `rgba(140,104,206,${0.18 + 0.06 * pointer.a})`);
+      ring.addColorStop(1, "rgba(120,90,200,0)");
+    } else {
+      ring.addColorStop(0, "rgba(255,214,150,0)");
+      ring.addColorStop(0.78, "rgba(255,206,140,0.1)");
+      ring.addColorStop(0.92, `rgba(200,170,255,${0.12 + 0.05 * pointer.a})`);
+      ring.addColorStop(1, "rgba(150,120,240,0)");
+    }
     emCtx.fillStyle = ring;
     emCtx.beginPath();
     emCtx.arc(ox, oy, cr * 0.92, 0, Math.PI * 2);
@@ -852,9 +930,10 @@ if (cosmos && galaxyStage && galaxyCanvas) {
     // the core and, when the pointer is active, leans toward it and intensifies.
     const hx = ox + Math.cos(haloAngle) * cr * 0.3 + pointer.x * 8 * pointer.a;
     const hy = oy + Math.sin(haloAngle) * cr * 0.3 + pointer.y * 7 * pointer.a;
+    const sheen = P.light ? "252,212,150" : "255,246,214";
     const hl = emCtx.createRadialGradient(hx, hy, 0, hx, hy, cr * 0.72);
-    hl.addColorStop(0, `rgba(255,246,214,${0.18 + 0.1 * pointer.a})`);
-    hl.addColorStop(1, "rgba(255,246,214,0)");
+    hl.addColorStop(0, `rgba(${sheen},${0.18 + 0.1 * pointer.a})`);
+    hl.addColorStop(1, `rgba(${sheen},0)`);
     emCtx.fillStyle = hl;
     emCtx.beginPath();
     emCtx.arc(hx, hy, cr * 0.72, 0, Math.PI * 2);
@@ -862,12 +941,12 @@ if (cosmos && galaxyStage && galaxyCanvas) {
     emCtx.globalCompositeOperation = "source-over";
     // Tiny outward sparks that fade and respawn.
     if (running && coreSparks.length) {
-      emCtx.globalCompositeOperation = "lighter";
+      emCtx.globalCompositeOperation = P.blend;
       for (const sp of coreSparks) {
         const rr = cr * (0.5 + sp.r * 1.4);
         const x = ox + Math.cos(sp.a) * rr;
         const y = oy + Math.sin(sp.a) * rr * 0.7;
-        emCtx.fillStyle = `rgba(255,238,205,${Math.max(0, sp.life) * 0.5})`;
+        emCtx.fillStyle = `rgba(${P.spark},${Math.max(0, sp.life) * 0.5})`;
         emCtx.beginPath();
         emCtx.arc(x, y, sp.size, 0, Math.PI * 2);
         emCtx.fill();
@@ -896,6 +975,8 @@ if (cosmos && galaxyStage && galaxyCanvas) {
   // The pointer never touches particle phase — clusters keep their orbital slot
   // while the ring's shape/orientation changes with the cursor.
   function drawOrbitalLayer(layer, t, running) {
+    const P = embPalette();
+    const orbitCol = P.light ? layer.colorInnerLight : layer.colorInner;
     const zoom = 1 + pointer.y * layer.depthScale; // gentle overall near/far
     const R = layer.radius * em.size * zoom;
     const par = Q.parallax;
@@ -938,14 +1019,14 @@ if (cosmos && galaxyStage && galaxyCanvas) {
       return [ox + sx * persp, oy + sy * persp, nz, sx, sy];
     };
     emCtx.save();
-    emCtx.globalCompositeOperation = "lighter";
+    emCtx.globalCompositeOperation = P.blend;
     // Orbit track — the ring PATH drawn as a line so the orbit is clearly legible
     // and its tilt is obvious. Near half brighter than the far half for depth.
     emCtx.lineWidth = 1.2;
     for (let i = 0; i < 96; i++) {
       const [ax0, ay0, nz0] = project((i / 96) * Math.PI * 2, 1);
       const [ax1, ay1] = project(((i + 1) / 96) * Math.PI * 2, 1);
-      emCtx.strokeStyle = `rgba(${layer.colorInner},${(0.14 + (nz0 * 0.5 + 0.5) * 0.16) * layer.opacity})`;
+      emCtx.strokeStyle = `rgba(${orbitCol},${(0.14 + (nz0 * 0.5 + 0.5) * 0.16) * layer.opacity})`;
       emCtx.beginPath();
       emCtx.moveTo(ax0, ay0);
       emCtx.lineTo(ax1, ay1);
@@ -975,11 +1056,12 @@ if (cosmos && galaxyStage && galaxyCanvas) {
         0,
         1,
       );
+      const pc = P.light ? p.colorLight : p.color;
       if (p.trail) {
         const [tx, ty] = project(ang - 0.16 * layer.dir, p.rJit);
         const grad = emCtx.createLinearGradient(tx, ty, px, py);
-        grad.addColorStop(0, `rgba(${p.color},0)`);
-        grad.addColorStop(1, `rgba(${p.color},${alpha * 0.5})`);
+        grad.addColorStop(0, `rgba(${pc},0)`);
+        grad.addColorStop(1, `rgba(${pc},${alpha * 0.5})`);
         emCtx.strokeStyle = grad;
         emCtx.lineWidth = p.size * 0.9 * depthS;
         emCtx.beginPath();
@@ -987,7 +1069,7 @@ if (cosmos && galaxyStage && galaxyCanvas) {
         emCtx.lineTo(px, py);
         emCtx.stroke();
       }
-      emCtx.fillStyle = `rgba(${p.color},${alpha})`;
+      emCtx.fillStyle = `rgba(${pc},${alpha})`;
       emCtx.beginPath();
       emCtx.arc(px, py, Math.max(0.3, p.size * depthS), 0, Math.PI * 2);
       emCtx.fill();
@@ -1006,7 +1088,7 @@ if (cosmos && galaxyStage && galaxyCanvas) {
             dy = links[i + 1] - links[j + 1];
           const d = Math.hypot(dx, dy);
           if (d < threshold) {
-            emCtx.strokeStyle = `rgba(202,222,255,${0.22 * (1 - d / threshold)})`;
+            emCtx.strokeStyle = `rgba(${P.constell},${0.22 * (1 - d / threshold)})`;
             emCtx.beginPath();
             emCtx.moveTo(links[i], links[i + 1]);
             emCtx.lineTo(links[j], links[j + 1]);
@@ -1022,8 +1104,9 @@ if (cosmos && galaxyStage && galaxyCanvas) {
 
   function drawForegroundDust(running) {
     if (!dust.length) return;
+    const P = embPalette();
     emCtx.save();
-    emCtx.globalCompositeOperation = "lighter";
+    emCtx.globalCompositeOperation = P.blend;
     const par = Q.parallax;
     const ds = 1 + pointer.y * 0.045; // nearest layer → strongest depth zoom
     for (const d of dust) {
@@ -1033,7 +1116,7 @@ if (cosmos && galaxyStage && galaxyCanvas) {
         em.cy +
         (d.y * em.size - em.cy) * ds +
         pointer.y * DUST_PARALLAX * PARALLAX_Y * par;
-      emCtx.fillStyle = `rgba(210,224,255,${d.alpha})`;
+      emCtx.fillStyle = `rgba(${P.dust},${d.alpha})`;
       emCtx.beginPath();
       emCtx.arc(x, y, d.size, 0, Math.PI * 2);
       emCtx.fill();
@@ -2090,4 +2173,105 @@ function rrect(ctx, x, y, ww, hh, r) {
       }
     }
   });
+})();
+
+// ============================================================================
+// Theme toggle — persists to localStorage and re-tints the star system.
+// ============================================================================
+(function themeControls() {
+  const root = document.documentElement;
+  const btn = $(".theme-toggle");
+  const meta = $('meta[name="theme-color"]');
+  const colorFor = (t) => (t === "light" ? "#f4f1ea" : "#050807");
+  function applyTheme(t) {
+    root.setAttribute("data-theme", t);
+    try {
+      localStorage.setItem("theme", t);
+    } catch (e) {}
+    if (meta) meta.setAttribute("content", colorFor(t));
+    dispatchEvent(new Event("themechange"));
+  }
+  // Animate the swap as a circular reveal growing from the toggle button.
+  // Falls back to an instant swap without View Transitions / with reduced motion.
+  function setTheme(t) {
+    if (!document.startViewTransition || reduceMotion) {
+      applyTheme(t);
+      return;
+    }
+    const r = btn.getBoundingClientRect();
+    root.style.setProperty(
+      "--vt-x",
+      `${(100 * (r.left + r.width / 2)) / innerWidth}%`,
+    );
+    root.style.setProperty(
+      "--vt-y",
+      `${(100 * (r.top + r.height / 2)) / innerHeight}%`,
+    );
+    document.startViewTransition(() => applyTheme(t));
+  }
+  // Reflect the current theme-color meta on first load.
+  if (meta) meta.setAttribute("content", colorFor(root.getAttribute("data-theme")));
+  btn?.addEventListener("click", () =>
+    setTheme(root.getAttribute("data-theme") === "light" ? "dark" : "light"),
+  );
+})();
+
+// ============================================================================
+// Language switch — EN / FR / 中文. Persists to localStorage, sets <html lang>,
+// and swaps the animated hero phrases.
+// ============================================================================
+(function langControls() {
+  const root = document.documentElement;
+  const btn = $(".lang-switch");
+  const menu = $(".lang-menu");
+  const current = $(".lang-current");
+  const labels = { en: "EN", fr: "FR", zh: "中文" };
+  const supported = ["en", "fr", "zh"];
+
+  function applyLang(lang) {
+    if (!supported.includes(lang)) lang = "en";
+    const dict = I18N[lang] || I18N.en;
+    $$("[data-i18n]").forEach((el) => {
+      const v = dict[el.getAttribute("data-i18n")];
+      if (typeof v === "string") el.textContent = v;
+    });
+    const phrases = dict["hero.phrases"];
+    if (Array.isArray(phrases)) setTypePhrases(phrases);
+    root.setAttribute("lang", lang);
+    if (current) current.textContent = labels[lang] || "EN";
+    menu
+      ?.querySelectorAll("button[data-lang]")
+      .forEach((b) =>
+        b.setAttribute("aria-checked", String(b.dataset.lang === lang)),
+      );
+    try {
+      localStorage.setItem("lang", lang);
+    } catch (e) {}
+  }
+
+  function openMenu(open) {
+    menu?.classList.toggle("open", open);
+    menu?.setAttribute("aria-hidden", String(!open));
+    btn?.setAttribute("aria-expanded", String(open));
+  }
+  btn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    openMenu(!menu.classList.contains("open"));
+  });
+  menu?.querySelectorAll("button[data-lang]").forEach((b) =>
+    b.addEventListener("click", () => {
+      applyLang(b.dataset.lang);
+      openMenu(false);
+    }),
+  );
+  document.addEventListener("click", (e) => {
+    if (menu?.classList.contains("open") && !e.target.closest(".header-actions"))
+      openMenu(false);
+  });
+
+  let saved = "en";
+  try {
+    saved = localStorage.getItem("lang") || "en";
+  } catch (e) {}
+  applyLang(saved);
 })();

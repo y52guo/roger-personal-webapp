@@ -245,3 +245,129 @@ footer { position:absolute; bottom:28px; left:0; right:0; display:flex; justify-
   *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
   .reveal { opacity:1; transform:none; }
 }
+
+/* ===================================================================
+   Header controls — theme toggle + language switch
+   =================================================================== */
+.header-actions { justify-self:end; display:flex; align-items:center; gap:10px; position:relative; }
+.icon-button { width:38px; height:38px; display:grid; place-items:center; border:1px solid var(--line); background:rgba(255,255,255,.03); border-radius:50%; padding:0; cursor:pointer; color:var(--text); transition:.25s; }
+.icon-button:hover { border-color:rgba(87,230,167,.55); transform:translateY(-2px); box-shadow:0 8px 26px rgba(87,230,167,.08); }
+/* Sun and moon are stacked and cross-rotate on theme change. */
+.theme-toggle { position:relative; overflow:hidden; }
+.theme-toggle span { position:absolute; inset:0; display:grid; place-items:center; font-size:16px; line-height:1; transition:opacity .4s ease, transform .55s cubic-bezier(.2,.8,.2,1); }
+.theme-icon-sun { color:#e0a233; }
+.theme-icon-moon { color:#9fb4e8; }
+:root[data-theme="dark"] .theme-icon-sun { opacity:0; transform:rotate(-90deg) scale(.35); }
+:root[data-theme="dark"] .theme-icon-moon { opacity:1; transform:none; }
+:root[data-theme="light"] .theme-icon-moon { opacity:0; transform:rotate(90deg) scale(.35); }
+:root[data-theme="light"] .theme-icon-sun { opacity:1; transform:none; }
+/* A distinct, obvious accent per theme so the switch reads clearly. */
+:root[data-theme="light"] .theme-toggle.icon-button { border-color:rgba(224,162,51,.55); background:rgba(224,162,51,.16); }
+:root[data-theme="light"] .theme-toggle.icon-button:hover { border-color:rgba(224,162,51,.85); box-shadow:0 8px 26px rgba(224,162,51,.16); }
+:root[data-theme="dark"] .theme-toggle.icon-button { border-color:rgba(159,180,232,.42); background:rgba(159,180,232,.12); }
+:root[data-theme="dark"] .theme-toggle.icon-button:hover { border-color:rgba(159,180,232,.7); box-shadow:0 8px 26px rgba(159,180,232,.14); }
+.lang-switch { display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:rgba(255,255,255,.03); border-radius:999px; padding:8px 12px; font:500 12px/1 "JetBrains Mono",monospace; color:var(--text); cursor:pointer; transition:.25s; }
+.lang-switch:hover { border-color:rgba(87,230,167,.55); transform:translateY(-2px); }
+.lang-current { letter-spacing:.06em; }
+.lang-menu { position:absolute; top:52px; right:0; display:grid; min-width:154px; background:var(--panel-strong); backdrop-filter:blur(20px); border:1px solid var(--line); box-shadow:var(--shadow); opacity:0; visibility:hidden; transform:translateY(-8px); transition:.22s; z-index:40; }
+.lang-menu.open { opacity:1; visibility:visible; transform:none; }
+.lang-menu button { text-align:left; background:none; border:0; border-bottom:1px solid var(--line); color:var(--text); padding:12px 14px; font:500 12px/1 "JetBrains Mono",monospace; cursor:pointer; transition:.2s; }
+.lang-menu button:last-child { border-bottom:0; }
+.lang-menu button:hover { background:rgba(87,230,167,.1); color:var(--jade); }
+.lang-menu button[aria-checked="true"] { color:var(--jade); }
+@media (max-width: 720px) { .header-actions { gap:7px; } .lang-switch { padding:8px 9px; } }
+
+/* ===================================================================
+   Poster extraction project card visual
+   =================================================================== */
+.poster-visual { position:relative; min-height:390px; display:flex; flex-direction:column; gap:14px; padding:22px; border:1px solid rgba(87,230,167,.12); background:radial-gradient(circle at 50% 40%,rgba(87,230,167,.07),transparent 60%); overflow:hidden; }
+.poster-frame { position:relative; flex:1; border:1px solid var(--line); background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.008)); overflow:hidden; }
+.bb { position:absolute; border:1.5px solid var(--jade); box-shadow:0 0 14px rgba(87,230,167,.25); animation:bbPulse 3s ease-in-out infinite; }
+.bb::after { content:attr(data-tag); position:absolute; top:-14px; left:-1px; font:600 7px/1 "JetBrains Mono",monospace; letter-spacing:.08em; color:#07100c; background:var(--jade); padding:2px 4px; text-transform:uppercase; }
+.bb1 { left:8%; top:12%; width:34%; height:24%; }
+.bb2 { right:9%; top:16%; width:32%; height:30%; animation-delay:.6s; }
+.bb3 { left:10%; bottom:14%; width:44%; height:26%; animation-delay:1.1s; border-color:var(--gold); box-shadow:0 0 14px rgba(232,201,121,.28); }
+.bb3::after { background:var(--gold); }
+.bb4 { right:8%; bottom:16%; width:30%; height:22%; animation-delay:1.6s; }
+@keyframes bbPulse { 0%,100% { opacity:.5; } 50% { opacity:1; } }
+.poster-scan { position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg,transparent,var(--jade),transparent); box-shadow:0 0 12px var(--jade); animation:posterScan 4.2s linear infinite; }
+@keyframes posterScan { 0% { top:-2%; } 100% { top:102%; } }
+.poster-readout { display:grid; gap:6px; font:500 9px/1.3 "JetBrains Mono",monospace; color:#8da097; text-transform:uppercase; letter-spacing:.06em; }
+.poster-metric { color:var(--jade); }
+
+/* ===================================================================
+   Light theme — a warm parchment palette that keeps the jade / gold /
+   violet identity. Star system is re-tinted for light in app.js.
+   =================================================================== */
+:root[data-theme="light"] {
+  --bg:#f4f1ea;
+  --bg-soft:#ece7dc;
+  --panel:rgba(255,255,255,.74);
+  --panel-strong:rgba(255,255,255,.92);
+  --text:#152019;
+  --muted:#586a60;
+  --line:rgba(24,58,44,.16);
+  --jade:#0f9c66;
+  --jade-bright:#0a7c50;
+  --gold:#9d6f16;
+  --red:#c8443c;
+  --shadow:0 24px 60px rgba(40,55,50,.14);
+}
+:root[data-theme="light"] body::before {
+  background:
+    radial-gradient(ellipse 55% 40% at 72% 38%, rgba(120,80,200,.05) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 35% at 68% 42%, rgba(230,180,90,.05) 0%, transparent 55%),
+    radial-gradient(circle at 50% 0%, transparent 0 30%, rgba(244,241,234,.25) 62%, rgba(244,241,234,.72) 100%);
+}
+:root[data-theme="light"] .nebula { opacity:.16; }
+:root[data-theme="light"] .grain { opacity:.02; }
+:root[data-theme="light"] .site-header.scrolled { background:rgba(244,241,234,.8); }
+:root[data-theme="light"] .icon-button,
+:root[data-theme="light"] .lang-switch,
+:root[data-theme="light"] .resume-chip,
+:root[data-theme="light"] .button.secondary,
+:root[data-theme="light"] .menu-button { background:rgba(21,32,25,.035); }
+:root[data-theme="light"] .hero-summary { color:#4b5b52; }
+:root[data-theme="light"] .type-target { color:var(--jade-bright); }
+:root[data-theme="light"] .hero-meta { color:#6a7a70; }
+:root[data-theme="light"] .section-index { color:#7a8a80; }
+:root[data-theme="light"] .about-copy p { color:#4d5c53; }
+:root[data-theme="light"] .about-copy .lead { color:#1d2b23; }
+:root[data-theme="light"] .signal-panel { background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(248,245,238,.8)); }
+:root[data-theme="light"] pre { color:#3a4a41; }
+:root[data-theme="light"] .code-key { color:#9333a8; }
+:root[data-theme="light"] .code-prop { color:#0e7490; }
+:root[data-theme="light"] .code-string { color:#0f8a4c; }
+:root[data-theme="light"] .metric-row span { color:#6a7a70; }
+:root[data-theme="light"] .marquee-track span { color:#556158; }
+:root[data-theme="light"] .education-card { background:rgba(255,255,255,.7); }
+:root[data-theme="light"] .education-main > p { color:#4d5c53; }
+:root[data-theme="light"] .tag-row span { color:#4d5c53; background:rgba(21,32,25,.03); }
+:root[data-theme="light"] .timeline-content > p { color:#41514a; }
+:root[data-theme="light"] .timeline-content ul { color:#4d5c53; }
+:root[data-theme="light"] .project-card { background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(247,244,237,.82)); }
+:root[data-theme="light"] .project-copy > p { color:#4d5c53; }
+:root[data-theme="light"] .project-top { color:#5c6b62; }
+:root[data-theme="light"] .project-number { color:rgba(21,32,25,.06); }
+:root[data-theme="light"] .agent-node { background:rgba(255,255,255,.9); color:#0a5c3c; }
+:root[data-theme="light"] .poster-readout { color:#5c6b62; }
+:root[data-theme="light"] .contact-copy p:not(.eyebrow) { color:#4d5c53; }
+:root[data-theme="light"] footer { color:#6a7a70; }
+:root[data-theme="light"] h1 .muted { color:#8a978f; }
+:root[data-theme="light"] ::selection { background:rgba(15,156,102,.22); color:#0a1f16; }
+
+/* ===================================================================
+   Theme change animation — the new theme wipes in as a circle growing
+   from the toggle button (View Transitions API). Falls back to an
+   instant swap where unsupported or when reduced motion is requested.
+   =================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
+  ::view-transition-old(root) { z-index:1; }
+  ::view-transition-new(root) { z-index:2; animation:themeReveal .55s cubic-bezier(.4,0,.2,1); }
+  @keyframes themeReveal {
+    from { clip-path:circle(0% at var(--vt-x,90%) var(--vt-y,6%)); }
+    to   { clip-path:circle(150% at var(--vt-x,90%) var(--vt-y,6%)); }
+  }
+}
